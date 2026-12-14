@@ -472,5 +472,6 @@ public:
 	}
 	void Clear() {}
 	bool IsInSpace(const u8 *ptr) const { return false; }
+    size_t GetSpaceLeft() const { return 1024 * 1024; }
 };
 #endif

@@ -48,6 +48,7 @@ SDLJoystick *joystick = NULL;
 #include "Common/System/System.h"
 #include "Common/System/Request.h"
 #include "Common/System/NativeApp.h"
+#include "Core/System.h"
 #include "Common/Audio/AudioBackend.h"
 #include "ext/glslang/glslang/Public/ShaderLang.h"
 #include "Common/Data/Format/PNGLoad.h"
@@ -1764,9 +1765,7 @@ static void EmscriptenMainLoop(void *arg) {
 		fprintf(stderr, "rebooting emu thread");
 		g_rebootEmuThread = false;
 		EmuThreadStop("shutdown");
-		while (!(
-			return emuThreadState == (int)EmuThreadState::STOPPED || emuThreadState == (int)EmuThreadState::DISABLED;
-		});
+		while (emuThreadState != (int)EmuThreadState::STOPPED && emuThreadState != (int)EmuThreadState::DISABLED) { graphicsContext->ThreadFrame(); }
 		EmuThreadJoin();
 		graphicsContext->ThreadEnd();
 		static_cast<SDLGLGraphicsContext *>(graphicsContext)->ShutdownFromRenderThread();
@@ -2316,9 +2315,7 @@ int main(int argc, char *argv[]) {
 			fprintf(stderr, "rebooting emu thread");
 			g_rebootEmuThread = false;
 			EmuThreadStop("shutdown");
-			while (!(
-				return emuThreadState == (int)EmuThreadState::STOPPED || emuThreadState == (int)EmuThreadState::DISABLED;
-			});
+			while (emuThreadState != (int)EmuThreadState::STOPPED && emuThreadState != (int)EmuThreadState::DISABLED) { graphicsContext->ThreadFrame(); }
 			EmuThreadJoin();
 			graphicsContext->ThreadEnd();
 			static_cast<SDLGLGraphicsContext *>(graphicsContext)->ShutdownFromRenderThread();
@@ -2346,9 +2343,7 @@ int main(int argc, char *argv[]) {
 	EmuThreadStop("shutdown");
 
 	if (waitOnExit) {
-		while (!(
-			return emuThreadState == (int)EmuThreadState::STOPPED || emuThreadState == (int)EmuThreadState::DISABLED;
-		});
+		while (emuThreadState != (int)EmuThreadState::STOPPED && emuThreadState != (int)EmuThreadState::DISABLED) { graphicsContext->ThreadFrame(); }
 	}
 
 	EmuThreadJoin();

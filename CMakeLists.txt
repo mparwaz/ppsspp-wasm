@@ -2,6 +2,9 @@
 cmake_minimum_required(VERSION 3.16)
 project(PPSSPP)
 enable_testing()
+if(EMSCRIPTEN)
+	set(CMAKE_SYSTEM_PROCESSOR "wasm32" CACHE STRING "" FORCE)
+endif()
 
 #This is supposed to work but doesn't!
 if(NOT ANDROID)

@@ -1086,8 +1086,6 @@ else()
 			Common/Render/Text/draw_text_sdl.h
 		)
 		list(APPEND targetExtraLibs ${SDL_LIB_TARGET})
-	elseif(EMSCRIPTEN)
-		list(APPEND targetExtraLibs "-sUSE_SDL=2")
 	endif()
 
 	if(USING_EGL AND NOT APPLE)

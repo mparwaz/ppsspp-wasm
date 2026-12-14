@@ -1848,7 +1848,7 @@ if(EMSCRIPTEN AND TargetBin)
 		WASM_MAIN_LOOP_FPS=${WASM_MAIN_LOOP_FPS}
 	)
 
-	add_compile_options(-pthread -msimd128)
+	add_compile_options(-pthread -msimd128 -sUSE_SDL=2)
 	add_link_options(
 		-pthread
 		-msimd128

@@ -70,3 +70,6 @@
 	path = ext/aemu_postoffice
 	url = https://github.com/root-hunter/aemu_postoffice.git
 	branch = ppsspp-web-emscripten-socket
+[submodule "ext/oboe"]
+	path = ext/oboe
+	url = https://github.com/google/oboe.git

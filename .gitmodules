@@ -75,4 +75,4 @@
 	url = https://github.com/google/oboe.git
 [submodule "frametests"]
 	path = frametests
-	url = https://github.com/hrydgard/ppsspp-frametests.git
+	url = https://github.com/hrydgard/ppsspp-frametest-ci.git

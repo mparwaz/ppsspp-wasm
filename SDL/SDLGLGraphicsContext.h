@@ -1,5 +1,11 @@
 #include "ppsspp_config.h"
-#include <SDL3/SDL.h>
+#if PPSSPP_PLATFORM(MAC)
+#include "SDL2/SDL.h"
+#include "SDL2/SDL_syswm.h"
+#else
+#include "SDL.h"
+#include "SDL_syswm.h"
+#endif
 
 #include <string>
 
@@ -9,17 +15,13 @@
 
 class SDLGLGraphicsContext : public GraphicsContext {
 public:
-	SDLGLGraphicsContext() {}
-
-	bool InitAPI(void *wnd, std::string *deviceName, std::string *errorMessage) override;
-	void ShutdownAPI() override;
-
 	// Returns 0 on success.
-	// data1 should be the SDL_Window pointer, data2 is the SDL_WindowFlags.
-	bool InitSurface(WindowSystem winsys, void *data1, void *data2, std::string *error_message) override;
-	void ShutdownSurface() override;
+	int Init(SDL_Window *&window, int x, int y, int w, int h, int mode, std::string *error_message, int force_gl_version);
 
-	bool NeedsSeparateEmuThread() const override { return true; }
+	bool InitFromRenderThread(std::string *errorMessage) override;
+
+	void Shutdown() override {}
+	void ShutdownFromRenderThread() override;
 
 	void Resize() override {}
 
@@ -31,8 +33,8 @@ public:
 		renderManager_->ThreadStart(draw_);
 	}
 
-	bool ThreadFrame() override {
-		return renderManager_->ThreadFrame();
+	bool ThreadFrame(bool waitIfEmpty) override {
+		return renderManager_->ThreadFrame(waitIfEmpty);
 	}
 
 	bool ThreadFrameAvailable() override {
@@ -43,15 +45,9 @@ public:
 		renderManager_->ThreadEnd();
 	}
 
-	void NotifyEmuThreadExit() override {
-		renderManager_->NotifyEmuThreadExit();
-	}
-
 private:
 	Draw::DrawContext *draw_ = nullptr;
 	SDL_Window *window_ = nullptr;
-	SDL_GLContext glContext_ = nullptr;
+	SDL_GLContext glContext = nullptr;
 	GLRenderManager *renderManager_ = nullptr;
 };
-
-SDL_Window *CreateSDLGLWindowAndContext(int x, int y, int w, int h, int mode, int forceGLVersion, SDL_GLContext *glContextOut, std::string *errorMessage);

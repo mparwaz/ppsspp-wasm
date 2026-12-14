@@ -580,7 +580,9 @@ if(NOT MSVC)
 			# add_compile_options(-mstackrealign)
 		endif()
 	endif()
-
+if(EMSCRIPTEN)
+		add_compile_options(-pthread -msimd128 -sUSE_SDL=2)
+	endif()
 	if(IOS)
 		# Set by cmake/Toolchains/ios.cmake.
 		set(CMAKE_OSX_DEPLOYMENT_TARGET ${IPHONEOS_DEPLOYMENT_TARGET})

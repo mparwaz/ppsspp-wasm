@@ -1,3 +1,4 @@
+#if !defined(__EMSCRIPTEN__)
 #include "SDL.h"
 
 #include "ppsspp_config.h"
@@ -64,3 +65,4 @@ bool DetermineVulkanWindowSystem(SDL_Window *window, WindowDesc *desc, std::stri
 	}
 	return false;
 }
+#endif

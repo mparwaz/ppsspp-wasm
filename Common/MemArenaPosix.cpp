@@ -26,7 +26,7 @@
 #include <cerrno>
 #include <cstring>
 #include <string>
-
+#include <cstdlib>
 #ifndef MAP_NORESERVE
 // Not implemented on BSDs
 #define MAP_NORESERVE 0

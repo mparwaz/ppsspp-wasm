@@ -570,7 +570,7 @@ if(NOT MSVC)
 
 	add_compile_options(-fno-math-errno)
 
-	if(X86)
+	if(X86 AND NOT EMSCRIPTEN)
 		# enable sse2 code generation (enabled by default on X86_64)
 		if(NOT MACOSX)
 			add_compile_options(-msse2)
@@ -1836,3 +1836,47 @@ if(UNIX AND NOT ANDROID AND NOT APPLE)
 		DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/mime/packages"
 	)
 endif()
+if(EMSCRIPTEN AND TargetBin)
+	set(WASM_MAIN_LOOP_FPS "60" CACHE STRING "Emscripten main loop FPS")
+	set(WASM_INITIAL_MEMORY "536870912" CACHE STRING "Initial WASM memory in bytes")
+	set(WASM_MAXIMUM_MEMORY "4294967296" CACHE STRING "Maximum WASM memory in bytes")
+	option(WASM_MAX_PERF "Enable WASM performance optimizations" ON)
+	option(WASM_ENABLE_LTO "Enable Link Time Optimization for WASM" OFF)
+	set(WASM_MALLOC "mimalloc" CACHE STRING "WASM allocator (dlmalloc, emmalloc, mimalloc)")
+
+	target_compile_definitions(${TargetBin} PRIVATE
+		WASM_MAIN_LOOP_FPS=${WASM_MAIN_LOOP_FPS}
+	)
+
+	add_compile_options(-pthread -msimd128)
+	add_link_options(
+		-pthread
+		-msimd128
+		-sUSE_PTHREADS=1
+		-sPTHREAD_POOL_SIZE=8
+		-sUSE_SDL=2
+		-sUSE_WEBGL2=1
+		-sFULL_ES3=1
+		-sMIN_WEBGL_VERSION=2
+		-sMAX_WEBGL_VERSION=2
+		-sALLOW_MEMORY_GROWTH=1
+		-sINITIAL_MEMORY=${WASM_INITIAL_MEMORY}
+		-sMAXIMUM_MEMORY=${WASM_MAXIMUM_MEMORY}
+		-sMALLOC=${WASM_MALLOC}
+		-sFORCE_FILESYSTEM=1
+		-sEXIT_RUNTIME=0
+		-sSTACK_SIZE=5242880
+		"-sEXPORTED_RUNTIME_METHODS=['ccall','cwrap','FS','IDBFS']"
+		--preload-file "${CMAKE_BINARY_DIR}/assets@/assets"
+	)
+
+	if(WASM_ENABLE_LTO)
+		add_compile_options(-flto)
+		add_link_options(-flto)
+	endif()
+
+	set_target_properties(${TargetBin} PROPERTIES
+		SUFFIX ".js"
+	)
+endif()
+

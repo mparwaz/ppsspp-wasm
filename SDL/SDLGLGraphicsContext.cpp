@@ -300,7 +300,7 @@ void EGL_Close() {
 #endif // USING_EGL
 
 bool SDLGLGraphicsContext::InitFromRenderThread(std::string *errorMessage) {
-	bool retval = GraphicsContext::InitFromRenderThread(errorMessage);
+	bool retval = true;
 	// HACK: Ensure that the swap interval is set after context creation (needed for kmsdrm)
 #if !defined(__EMSCRIPTEN__)
 	SDL_GL_SetSwapInterval(1);
@@ -480,3 +480,4 @@ void SDLGLGraphicsContext::ShutdownFromRenderThread() {
 	glContext = nullptr;
 	window_ = nullptr;
 }
+

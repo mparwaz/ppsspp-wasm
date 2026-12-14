@@ -18,10 +18,10 @@ public:
 	// Returns 0 on success.
 	int Init(SDL_Window *&window, int x, int y, int w, int h, int mode, std::string *error_message, int force_gl_version);
 
-	bool InitFromRenderThread(std::string *errorMessage) override;
+	bool InitFromRenderThread(std::string *errorMessage);
 
-	void Shutdown() override {}
-	void ShutdownFromRenderThread() override;
+	void Shutdown() {}
+	void ShutdownFromRenderThread();
 
 	void Resize() override {}
 
@@ -33,12 +33,12 @@ public:
 		renderManager_->ThreadStart(draw_);
 	}
 
-	bool ThreadFrame(bool waitIfEmpty) override {
-		return renderManager_->ThreadFrame(waitIfEmpty);
+	bool ThreadFrame() override {
+		return renderManager_->ThreadFrame();
 	}
 
-	bool ThreadFrameAvailable() override {
-		return renderManager_->ThreadFrameAvailable();
+	bool ThreadFrameAvailable() {
+		return true;
 	}
 
 	void ThreadEnd() override {
@@ -51,3 +51,4 @@ private:
 	SDL_GLContext glContext = nullptr;
 	GLRenderManager *renderManager_ = nullptr;
 };
+

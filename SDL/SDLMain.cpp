@@ -648,7 +648,7 @@ PermissionStatus System_GetPermissionStatus(SystemPermission permission) { retur
 void System_LaunchUrl(LaunchUrlType urlType, std::string_view url) {
 	switch (urlType) {
 	case LaunchUrlType::BROWSER_URL:
-	case LaunchUrlType::MARKET_URL:
+	// MARKET_URL removed in v2.0
 	{
 #if PPSSPP_PLATFORM(SWITCH)
 		Uuid uuid = { 0 };
@@ -1035,7 +1035,7 @@ static void EmuThreadFunc(GraphicsContext *graphicsContext) {
 	emuThreadState = (int)EmuThreadState::STOPPED;
 
 	WASM_TRACE("EmuThread NativeShutdownGraphics begin");
-	NativeShutdownGraphics();
+	NativeShutdownGraphics(graphicsContext);
 	WASM_TRACE("EmuThread NativeShutdownGraphics done");
 }
 
@@ -1751,7 +1751,7 @@ static void EmscriptenMainLoop(void *arg) {
 	// Process the GL render queue: both for the DISABLED path (main thread
 	// ran NativeFrame above and pushed tasks) and for the threaded path
 	// (emu worker pushed tasks asynchronously).
-	graphicsContext->ThreadFrameAvailable();
+	
 
 	{
 		std::lock_guard<std::mutex> guard(g_mutexWindow);
@@ -1764,12 +1764,12 @@ static void EmscriptenMainLoop(void *arg) {
 		fprintf(stderr, "rebooting emu thread");
 		g_rebootEmuThread = false;
 		EmuThreadStop("shutdown");
-		graphicsContext->ThreadFrameUntilCondition([]() {
+		while (!(
 			return emuThreadState == (int)EmuThreadState::STOPPED || emuThreadState == (int)EmuThreadState::DISABLED;
 		});
 		EmuThreadJoin();
 		graphicsContext->ThreadEnd();
-		graphicsContext->ShutdownFromRenderThread();
+		static_cast<SDLGLGraphicsContext *>(graphicsContext)->ShutdownFromRenderThread();
 
 		fprintf(stderr, "OK, shutdown complete. starting up graphics again.\n");
 
@@ -1780,7 +1780,7 @@ static void EmscriptenMainLoop(void *arg) {
 			}
 		}
 
-		if (!graphicsContext->InitFromRenderThread(state->errorMessage)) {
+		if (!static_cast<SDLGLGraphicsContext *>(graphicsContext)->InitFromRenderThread(state->errorMessage)) {
 			System_Toast("Graphics initialization failed. Quitting.");
 			g_QuitRequested = true;
 			emscripten_cancel_main_loop();
@@ -2039,7 +2039,7 @@ int main(int argc, char *argv[]) {
 #else
 	const char *external_dir = "/tmp";
 #endif
-	NativeInit(remain_argc, (const char **)remain_argv, path, external_dir, nullptr);
+	CommandLineOptions cmdOpts{}; NativeInit(remain_argc, (const char **)remain_argv, cmdOpts, path, external_dir, nullptr);
 	WASM_TRACE("NativeInit done");
 
 	// Use the setting from the config when initing the window.
@@ -2157,7 +2157,7 @@ int main(int argc, char *argv[]) {
 	}
 
 	// Since we render from the main thread, there's nothing done here, but we call it to avoid confusion.
-	if (!graphicsContext->InitFromRenderThread(&error_message)) {
+	if (!static_cast<SDLGLGraphicsContext *>(graphicsContext)->InitFromRenderThread(&error_message)) {
 		fprintf(stderr, "Init from thread error: '%s'\n", error_message.c_str());
 		return 1;
 	}
@@ -2316,12 +2316,12 @@ int main(int argc, char *argv[]) {
 			fprintf(stderr, "rebooting emu thread");
 			g_rebootEmuThread = false;
 			EmuThreadStop("shutdown");
-			graphicsContext->ThreadFrameUntilCondition([]() {
+			while (!(
 				return emuThreadState == (int)EmuThreadState::STOPPED || emuThreadState == (int)EmuThreadState::DISABLED;
 			});
 			EmuThreadJoin();
 			graphicsContext->ThreadEnd();
-			graphicsContext->ShutdownFromRenderThread();
+			static_cast<SDLGLGraphicsContext *>(graphicsContext)->ShutdownFromRenderThread();
 
 			fprintf(stderr, "OK, shutdown complete. starting up graphics again.\n");
 
@@ -2332,7 +2332,7 @@ int main(int argc, char *argv[]) {
 				}
 			}
 
-			if (!graphicsContext->InitFromRenderThread(&error_message)) {
+			if (!static_cast<SDLGLGraphicsContext *>(graphicsContext)->InitFromRenderThread(&error_message)) {
 				System_Toast("Graphics initialization failed. Quitting.");
 				return 1;
 			}
@@ -2346,7 +2346,7 @@ int main(int argc, char *argv[]) {
 	EmuThreadStop("shutdown");
 
 	if (waitOnExit) {
-		graphicsContext->ThreadFrameUntilCondition([]() {
+		while (!(
 			return emuThreadState == (int)EmuThreadState::STOPPED || emuThreadState == (int)EmuThreadState::DISABLED;
 		});
 	}
@@ -2360,8 +2360,8 @@ int main(int argc, char *argv[]) {
 	NativeShutdown();
 
 	// Destroys Draw, which is used in NativeShutdown to shutdown.
-	graphicsContext->ShutdownFromRenderThread();
-	graphicsContext->Shutdown();
+	static_cast<SDLGLGraphicsContext *>(graphicsContext)->ShutdownFromRenderThread();
+	static_cast<SDLGLGraphicsContext *>(graphicsContext)->Shutdown();
 	delete graphicsContext;
 
 	if (audioDev > 0) {
@@ -2391,3 +2391,4 @@ int main(int argc, char *argv[]) {
 	}
 	return 0;
 }
+

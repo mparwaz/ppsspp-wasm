@@ -15,11 +15,8 @@
 // Official git repository and contact information can be found at
 // https://github.com/hrydgard/ppsspp and http://www.ppsspp.org/.
 
-#ifdef __EMSCRIPTEN__
-#include <algorithm>
-#include <cstdio>
-#include <cstdlib>
-#endif
+#include <atomic>
+#include <cstring>
 
 #include "Common/System/System.h"
 #include "Core/Config.h"
@@ -31,6 +28,12 @@
 
 StereoResampler g_resampler;
 GranularMixer g_granular;
+
+static std::atomic<bool> g_windowFocused{true};
+
+void Audio_SetWindowFocused(bool focused) {
+	g_windowFocused = focused;
+}
 
 // numFrames is number of stereo frames.
 // This is called from *outside* the emulator thread.
@@ -48,17 +51,23 @@ void NativeMix(int16_t *outStereo, int numFrames, int sampleRateHz, void *userda
 		g_resampler.Mix(outStereo, numFrames, false, sampleRateHz);
 	}
 	g_BackgroundAudio.SFX().Mix(outStereo, numFrames, sampleRateHz);
+
+	// After mixing, so everything keeps playing (and draining its buffers) as usual, just silently.
+	if (g_Config.bMuteOnLostFocus && !g_windowFocused) {
+		memset(outStereo, 0, numFrames * 2 * sizeof(int16_t));
+	}
 }
 
 void System_AudioGetDebugStats(char *buf, size_t bufSize) {
 	if (buf) {
 		if (g_Config.iAudioPlaybackMode == (int)AudioSyncMode::GRANULAR) {
-			snprintf(buf, bufSize, "(No stats available for granular yet)");
+			g_granular.GetAudioDebugStats(buf, bufSize);
 		} else {
 			g_resampler.GetAudioDebugStats(buf, bufSize);
 		}
 	} else {
 		g_resampler.ResetStatCounters();
+		g_granular.ResetStatCounters();
 	}
 }
 
@@ -68,22 +77,6 @@ void System_AudioClear() {
 
 void System_AudioPushSamples(const int32_t *audio, int numSamples, float volume) {
 	if (audio) {
-#if defined(__EMSCRIPTEN__) && defined(PPSSPP_WASM_AUDIO_TRACE)
-		int peak = 0;
-		for (int i = 0; i < numSamples * 2; i++) {
-			peak = std::max(peak, std::abs(audio[i]));
-		}
-		static int pushCount = 0;
-		static int nonSilentPushCount = 0;
-		pushCount++;
-		if (peak > 0) {
-			nonSilentPushCount++;
-		}
-		if (pushCount <= 5 || (pushCount % 120) == 0) {
-			fprintf(stderr, "WASM audio push count=%d nonsilent=%d frames=%d peak=%d volume=%0.3f\n",
-				pushCount, nonSilentPushCount, numSamples, peak, volume);
-		}
-#endif
 		if (g_Config.iAudioPlaybackMode == (int)AudioSyncMode::GRANULAR) {
 			g_granular.PushSamples(audio, numSamples, volume);
 		} else {

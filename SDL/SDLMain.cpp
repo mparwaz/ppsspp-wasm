@@ -1,3 +1,4 @@
+#include "Core/CmdLine.h"
 #include <cstdlib>
 #include <unistd.h>
 #include <pwd.h>
@@ -2038,8 +2039,7 @@ int main(int argc, char *argv[]) {
 #else
 	const char *external_dir = "/tmp";
 #endif
-	#include "Core/CmdLine.h"
-	CommandLineOptions cmdOpts{}; NativeInit(remain_argc, (const char **)remain_argv, cmdOpts, path, external_dir, nullptr);
+		CommandLineOptions cmdOpts{}; NativeInit(remain_argc, (const char **)remain_argv, cmdOpts, path, external_dir, nullptr);
 	WASM_TRACE("NativeInit done");
 
 	// Use the setting from the config when initing the window.

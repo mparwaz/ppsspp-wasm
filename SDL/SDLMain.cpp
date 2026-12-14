@@ -2038,6 +2038,7 @@ int main(int argc, char *argv[]) {
 #else
 	const char *external_dir = "/tmp";
 #endif
+	#include "Core/CmdLine.h"
 	CommandLineOptions cmdOpts{}; NativeInit(remain_argc, (const char **)remain_argv, cmdOpts, path, external_dir, nullptr);
 	WASM_TRACE("NativeInit done");
 

@@ -2390,3 +2390,7 @@ int main(int argc, char *argv[]) {
 
 
 std::vector<std::string> System_GetCameraDeviceList() { return {}; }
+
+#ifdef __EMSCRIPTEN__
+extern "C" int pthread_setname_np(pthread_t thread, const char *name) { return 0; }
+#endif

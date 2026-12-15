@@ -164,4 +164,5 @@ endif()
 
 if(EMSCRIPTEN)
 	target_compile_definitions(aemu_postoffice_client PRIVATE SO_NOSIGPIPE=0)
+	target_compile_definitions(aemu_postoffice_server PRIVATE SO_NOSIGPIPE=0)
 endif()

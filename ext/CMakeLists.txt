@@ -161,3 +161,7 @@ if(ANDROID)
         add_subdirectory(libadrenotools)
     endif()
 endif()
+
+if(EMSCRIPTEN)
+	target_compile_definitions(aemu_postoffice_client PRIVATE SO_NOSIGPIPE=0)
+endif()

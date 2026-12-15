@@ -1878,7 +1878,8 @@ if(EMSCRIPTEN AND TargetBin)
 		-sFORCE_FILESYSTEM=1
 		-sEXIT_RUNTIME=0
 		-sSTACK_SIZE=5242880
-		"-sEXPORTED_RUNTIME_METHODS=['ccall','cwrap','FS','IDBFS']"
+		"-lidbfs.js
+		"-sEXPORTED_RUNTIME_METHODS=['ccall','cwrap','FS']""
 		--preload-file "${CMAKE_BINARY_DIR}/assets@/assets"
 	)
 

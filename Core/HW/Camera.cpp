@@ -14,6 +14,7 @@
 
 // Official git repository and contact information can be found at
 // https://github.com/hrydgard/ppsspp and http://www.ppsspp.org/.
+#include <cstdlib>
 #include "ppsspp_config.h"
 #include "Camera.h"
 #include "Core/Config.h"

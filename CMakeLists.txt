@@ -1861,7 +1861,7 @@ if(EMSCRIPTEN AND TargetBin)
 	)
 
 	add_compile_options(-pthread -msimd128 -sUSE_SDL=2)
-	add_link_options(
+	target_link_options(${TargetBin} PRIVATE
 		-pthread
 		-msimd128
 		-sUSE_PTHREADS=1

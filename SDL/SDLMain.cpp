@@ -2388,3 +2388,5 @@ int main(int argc, char *argv[]) {
 	return 0;
 }
 
+
+std::vector<std::string> System_GetCameraDeviceList() { return {}; }
